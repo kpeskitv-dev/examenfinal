@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Form</title>
+    <!-- Cargamos Tailwind CSS para el diseño moderno -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilos adicionales personalizados */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Loader spinner */
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #ffffff;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+            display: none;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-[#3498db] min-h-screen flex items-center justify-center p-4">
+
+    <!-- Contenedor del Formulario (Tarjeta) -->
+    <div class="bg-white p-8 rounded-lg shadow-lg w-full max-w-sm">
+        
+        <!-- Logo Institucional (Reemplaza el "src" con el enlace o ruta de tu imagen) -->
+        <div class="flex justify-center mb-4">
+            <img 
+                src="https://i.ibb.co/nsTXyMrd/Logo-Jose2.jpg" 
+                alt="Logo Institucional" 
+                class="h-24 w-24 rounded-full object-contain bg-white border-4 border-gray-100 shadow-sm p-1"
+            >
+        </div>
+
+        <h2 class="text-2xl font-bold text-gray-700 text-center mb-6">Login Form</h2>
+
+        <!-- Formulario -->
+        <form id="loginForm" class="space-y-4">
+            
+            <!-- Campo de Usuario -->
+            <div>
+                <input 
+                    type="text" 
+                    id="username" 
+                    placeholder="User Name" 
+                    required
+                    class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#3498db] focus:bg-white transition-colors"
+                >
+            </div>
+
+            <!-- Campo de Contraseña -->
+            <div>
+                <input 
+                    type="password" 
+                    id="password" 
+                    placeholder="Password" 
+                    required
+                    class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#3498db] focus:bg-white transition-colors"
+                >
+            </div>
+
+            <!-- Mensaje de Error (Oculto por defecto) -->
+            <div id="errorMessage" class="hidden text-red-500 text-sm text-center font-medium">
+                Usuario o contraseña incorrectos.
+            </div>
+
+            <!-- Botón de Inicio de Sesión -->
+            <button 
+                type="submit" 
+                id="submitBtn"
+                class="w-full bg-[#2ecc71] hover:bg-[#27ae60] text-white font-bold py-2 px-4 rounded transition-colors mt-2 flex justify-center items-center gap-2"
+            >
+                <span id="btnText">Sign In</span>
+                <div id="loader" class="loader"></div>
+            </button>
+        </form>
+    </div>
+
+    <!-- Script de Lógica e Integración -->
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault(); // Evita que la página se recargue
+
+            // REEMPLAZA ESTA URL CON LA QUE TE DÉ GOOGLE APPS SCRIPT AL PUBLICAR
+          const GOOGLE_APP_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyH53wL-KNAvUO_iasF0F-SBmk4inMHO6q6OCNS6z8FujrM2JbalYQHxWzGWh4TXXJzSQ/exec';
+            
+            // URL a la que dirigirá después del login exitoso
+            const REDIRECT_URL = 'https://spectacular-snickerdoodle-58cc1c.netlify.app/'; 
+
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorMsg = document.getElementById('errorMessage');
+            const submitBtn = document.getElementById('submitBtn');
+            const btnText = document.getElementById('btnText');
+            const loader = document.getElementById('loader');
+
+            // Ocultar errores y mostrar estado de carga
+            errorMsg.classList.add('hidden');
+            btnText.textContent = 'Validando...';
+            loader.style.display = 'inline-block';
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
+
+            try {
+                // Se envía la petición usando POST 
+                // Usamos text/plain para evitar problemas de bloqueo de CORS en navegadores
+                const response = await fetch(GOOGLE_APP_SCRIPT_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'text/plain;charset=utf-8', 
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        password: password
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Login correcto: Redirigir
+                    btnText.textContent = '¡Éxito! Redirigiendo...';
+                    window.location.href = REDIRECT_URL;
+                } else {
+                    // Login incorrecto
+                    errorMsg.textContent = 'Usuario o contraseña incorrectos.';
+                    errorMsg.classList.remove('hidden');
+                    resetButton();
+                }
+
+            } catch (error) {
+                console.error('Error en la conexión:', error);
+                errorMsg.textContent = 'Error de conexión. Revisa la URL del Script.';
+                errorMsg.classList.remove('hidden');
+                resetButton();
+            }
+
+            function resetButton() {
+                btnText.textContent = 'Sign In';
+                loader.style.display = 'none';
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+            }
+        });
+    </script>
+</body>
+</html>
